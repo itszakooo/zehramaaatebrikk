@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zehramaaa yeni il tebrikii</title>
+<meta name="claude:search" content="Buğlu qış pəncərəsini barmaqla silib altındakı Yeni il məktubunu oxumaq üçün təbrik səhifəsi. Gecə səması, qar və atəşfəşanlıq var.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400;1,500&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d1b33;color:#f6ecdc;font-family:Alegreya,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;overflow:auto;display:flex;padding:calc(32px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom))}
+article{margin:auto;max-width:28rem;font-size:1.25rem;line-height:1.6}
+h1{font-size:clamp(2.4rem,11vw,3.6rem);font-style:italic;font-weight:500;line-height:1.1;color:#ffd08a;margin-bottom:24px}
+p{margin-bottom:16px}
+.end{font-style:italic;text-align:right}
+button{font:italic 1.15rem Alegreya,Georgia,serif;background:#ffd08a;color:#0d1b33;border:0;border-radius:40px;padding:12px 26px;cursor:pointer;display:block;margin:28px auto 0}
+#fog{touch-action:none;cursor:grab;transition:opacity 1.4s}
+#hint{position:fixed;left:20px;right:20px;top:42%;text-align:center;font-style:italic;font-size:1.7rem;color:#14223d;pointer-events:none;transition:opacity .6s}
+.off{opacity:0;pointer-events:none}
+#final{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 clamp(2.4rem,11vw,4.5rem)/1.5 'Dancing Script',cursive;color:#ffd08a}
+#final.on{display:flex;touch-action:none;user-select:none;-webkit-user-select:none}
+#final span{display:block;padding:0 .15em;clip-path:inset(-20% 100% -20% 0);animation:write 2.6s .5s linear forwards}
+#final span+span{animation-delay:3.3s}
+@keyframes write{to{clip-path:inset(-20% -5% -20% 0)}}
+</style>
+</head>
+<body>
+  <audio id="music" src="rename.mp3" loop preload="auto"></audio>
+<canvas id="sky"></canvas>
+<main>
+<article>
+<h1>Yeni ilin mübarək, sevgilimm</h1>
+<p>2026 mı çiçəkləndirdiyin üçün çox sağol həyatımm</p>
+<p>Neçə neçə mənli illərəə bayramlaraaa</p>
+<p>birlikdə oluğumuz ilk yeni ilimiz mübarəkk həyatımmm</p>
+<p class="end">Səni hamıdan çox sevən,<br>Zakoon</p>
+<button id="next">Növbəti</button>
+</article>
+</main>
+<div id="final"><span>Herkes yeni yıla,</span><span>sen yıllarıma heyatımm</span></div>
+<canvas id="fog"></canvas>
+<div id="hint">Pəncərə par olub<br>Barmağınla sil…</div>
+<script>
+const sky=document.getElementById('sky'),fog=document.getElementById('fog'),hint=document.getElementById('hint');
+const s=sky.getContext('2d'),f=fog.getContext('2d',{willReadFrequently:true});
+let W,H,done=false,down=false,last=null,moved=0,sparks=[];
+const snow=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,v:Math.random()*.0009+.0003}));
+function size(){
+  W=innerWidth;H=innerHeight;
+  sky.width=W;sky.height=H;
+  if(done)return;
+  fog.width=W;fog.height=H;
+  f.fillStyle='#c3d0e2';f.fillRect(0,0,W,H);
+  for(let i=0;i<2500;i++){f.fillStyle='rgba(255,255,255,'+Math.random()*.35+')';f.beginPath();f.arc(Math.random()*W,Math.random()*H,Math.random()*3,0,7);f.fill()}
+}
+function wipe(e){
+  if(!down||done)return;
+  const p={x:e.clientX,y:e.clientY};
+  f.globalCompositeOperation='destination-out';
+  f.lineWidth=70;f.lineCap='round';
+  f.beginPath();f.moveTo(last.x,last.y);f.lineTo(p.x+.1,p.y);f.stroke();
+  moved+=Math.hypot(p.x-last.x,p.y-last.y);last=p;
+  hint.classList.add('off');
+  if(moved>300){moved=0;if(cleared()>.8){done=true;fog.classList.add('off')}}
+}
+fog.onpointerdown=e=>{down=true;last={x:e.clientX,y:e.clientY};wipe(e)};
+fog.onpointermove=wipe;
+onpointerup=onpointercancel=()=>down=false;
+function cleared(){
+  const d=f.getImageData(0,0,fog.width,fog.height).data;
+  let n=0,t=0;
+  for(let y=8;y<fog.height;y+=16)for(let x=8;x<fog.width;x+=16){t++;if(d[(y*fog.width+x)*4+3]<80)n++}
+  return n/t;
+}
+function burst(x,y){
+  const c=['#ffd08a','#ff8fa3','#f6ecdc'][Math.random()*3|0];
+  for(let i=0;i<60;i++){const a=i/60*6.28,v=Math.random()*3+1;sparks.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1,c})}
+}
+document.getElementById('final').onpointerdown=e=>burst(e.clientX,e.clientY);
+document.getElementById('next').onclick=()=>{
+  document.querySelector('main').style.display='none';
+  document.getElementById('final').classList.add('on');
+  for(let i=0;i<6;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.08+Math.random()*.25)),6000+i*350);
+};
+function draw(){
+  s.clearRect(0,0,W,H);
+  s.fillStyle='#f6ecdc';
+  for(const n of snow){n.y=(n.y+n.v)%1;s.globalAlpha=.6;s.beginPath();s.arc(n.x*W,n.y*H,n.r,0,7);s.fill()}
+  sparks=sparks.filter(p=>p.l>0);
+  for(const p of sparks){p.x+=p.dx;p.y+=p.dy;p.dy+=.03;p.l-=.012;s.globalAlpha=Math.max(p.l,0);s.fillStyle=p.c;s.fillRect(p.x,p.y,3,3)}
+  s.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+addEventListener('resize',size);size();draw();
+const music=document.getElementById('music');
+function playMusic(){
+  if(music.paused) music.play().catch(()=>{});
+}
+['pointerup','touchend','click'].forEach(t=>addEventListener(t,playMusic));
+</script>
+</body>
+</html>
